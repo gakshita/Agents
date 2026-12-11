@@ -23,82 +23,79 @@ A TypeScript-based framework for building intelligent autonomous agents.
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) - use the version in `.nvmrc` (`nvm use`)
-- npx (ships with npm)
+- [Node.js](https://nodejs.org/) (v18 or higher)
+- npm, yarn, or pnpm
 
-The package has no runtime or dev dependencies, so there is nothing to install.
-TypeScript is fetched on demand through `npx`.
+### Installation
 
-### Clone
+1. **Clone the repository:**
 
-```bash
-git clone https://github.com/gakshita/Agents.git
-cd Agents
-```
+   ```bash
+   git clone https://github.com/gakshita/Agents.git
+   cd Agents
+   ```
 
-### Typecheck
+2. **Install dependencies:**
 
-```bash
-npx -y -p typescript@5 tsc --noEmit -p .
-```
+   ```bash
+   npm install
+   ```
 
-This checks `index.ts`, `src/` and `examples/` under the strict settings in
-`tsconfig.json`. (`npm run typecheck` and `npm run build` expect a local `tsc`,
-which is not installed because the project has no dependencies.)
+3. **Set up TypeScript (if not already configured):**
+
+   ```bash
+   npm install -D typescript @types/node
+   npx tsc --init
+   ```
 
 ### Quick Start
 
-The public API is exported from `index.ts`, the package entry point:
-
 ```typescript
-import { AgentRegistry, EchoAgent } from "./index.js";
+// index.ts - Your agent entry point
 
-const registry = new AgentRegistry();
-registry.register(new EchoAgent());
+// Define your agent configuration
+const agentConfig = {
+  name: 'MyAgent',
+  version: '1.0.0',
+  capabilities: ['chat', 'automation']
+};
 
-const result = await registry.get("echo")!.run("hello");
-console.log(result.output); // "hello"
+// Initialize and run your agent
+async function main() {
+  console.log(`Starting ${agentConfig.name}...`);
+  
+  // Add your agent logic here
+  // - Connect to APIs
+  // - Process user input
+  // - Execute tasks
+}
+
+main().catch(console.error);
 ```
 
-[`examples/quickstart.ts`](examples/quickstart.ts) is a complete example: it
-registers an `EchoAgent` and an inline `UppercaseAgent`, runs both and prints
-the results.
-
-### Running the example
-
-Compile with `tsc` and run the emitted JavaScript:
+### Running Your Agent
 
 ```bash
-npx -y -p typescript@5 tsc -p .
-node dist/examples/quickstart.js
-```
+# Using ts-node for development
+npx ts-node index.ts
 
-Expected output:
-
+# Or compile and run
+npx tsc && node dist/index.js
 ```
-echo: hello, agents
-uppercase: HELLO, AGENTS
-```
-
-`dist/` is build output; do not commit it.
 
 ## Project Structure
 
 ```
 Agents/
-├── examples/
-│   └── quickstart.ts # Registers and runs two agents
 ├── src/
 │   ├── agent.ts      # EchoAgent, a baseline implementation
-│   ├── index.ts      # Public API surface
 │   ├── registry.ts   # AgentRegistry, lookup by name
-│   └── types.ts      # Agent, AgentContext, AgentResult
-├── .editorconfig     # Editor formatting settings
-├── .nvmrc            # Pinned Node.js version
-├── CONTRIBUTING.md   # How to contribute
-├── index.ts          # Package entry point, re-exports src/index.ts
-├── package.json      # Package metadata and scripts
+│   ├── types.ts      # Agent, AgentContext, AgentResult
+│   └── index.ts      # Public API surface
+├── index.ts          # Main entry point
 ├── README.md         # Project documentation
+├── CONTRIBUTING.md   # How to contribute
+├── package.json      # Dependencies and scripts
 └── tsconfig.json     # TypeScript configuration
 ```
 
@@ -112,9 +109,18 @@ Agents/
 
 ### Scripts
 
-`package.json` defines `build` (`tsc`) and `typecheck` (`tsc --noEmit`). Both
-need a `tsc` on the path; without dependencies, use the `npx` commands from
-[Getting Started](#getting-started) instead.
+Add these to your `package.json`:
+
+```json
+{
+  "scripts": {
+    "start": "ts-node index.ts",
+    "build": "tsc",
+    "dev": "ts-node-dev --respawn index.ts",
+    "lint": "eslint . --ext .ts"
+  }
+}
+```
 
 ## Roadmap
 
