@@ -83,12 +83,40 @@ npx ts-node index.ts
 npx tsc && node dist/index.js
 ```
 
+## Pipelines
+
+`PipelineAgent` chains agents in sequence: each stage receives the previous
+stage's output and context, and the pipeline returns the last stage's result.
+
+```typescript
+import { EchoAgent, PipelineAgent } from "./src/index.js";
+
+const pipeline = new PipelineAgent("echo-twice", [
+  new EchoAgent("first"),
+  new EchoAgent("second"),
+]);
+
+const result = await pipeline.run("hello", { user: "ada" });
+// result.output  === "hello"
+// result.context === { user: "ada", pipeline: { name: "echo-twice", stages: ["first", "second"] } }
+```
+
+- A pipeline needs at least one stage; an empty list throws an `Error`.
+- Each stage gets a shallow copy of the context, so a stage that mutates its
+  argument cannot change the caller's object.
+- The final context gets a `pipeline` key (`{ name, stages }`) unless the last
+  stage already set one, in which case theirs is kept.
+- If a stage throws, the pipeline stops and throws a `PipelineStageError`
+  naming the pipeline, stage index and stage name, with the original error as
+  `cause`.
+
 ## Project Structure
 
 ```
 Agents/
 ├── src/
 │   ├── agent.ts      # EchoAgent, a baseline implementation
+│   ├── pipeline.ts   # PipelineAgent, runs agents in sequence
 │   ├── registry.ts   # AgentRegistry, lookup by name
 │   ├── types.ts      # Agent, AgentContext, AgentResult
 │   └── index.ts      # Public API surface
