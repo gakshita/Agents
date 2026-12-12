@@ -89,6 +89,7 @@ npx tsc && node dist/index.js
 Agents/
 ├── src/
 │   ├── agent.ts      # EchoAgent, a baseline implementation
+│   ├── pipeline.ts   # PipelineAgent, runs agents in sequence
 │   ├── registry.ts   # AgentRegistry, lookup by name
 │   ├── types.ts      # Agent, AgentContext, AgentResult
 │   └── index.ts      # Public API surface
